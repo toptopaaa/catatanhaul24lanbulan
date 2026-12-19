@@ -11,27 +11,52 @@
   --accent: #2E7D63; --on-accent: #FFFFFF; --gold: #D4B46A; --danger: #F19A9A;
   --hover: rgba(242, 237, 226, .08);
 }
-html { color-scheme: light; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
 html[data-theme="dark"] { color-scheme: dark; }
-body { background: var(--bg); color: var(--text); font-family: var(--font-inter), system-ui, sans-serif; line-height: 1.5; }
-.serif { font-family: var(--font-lora), var(--font-amiri), Georgia, serif; overflow-wrap: anywhere; }
-.tnum { font-variant-numeric: tabular-nums; }
-.rule { display: block; width: 28px; height: 2px; background: var(--gold); }
+body {
+  min-height: 100dvh; overflow-x: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
 
 button, [role="button"], label[for], select, summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .6; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--r-s); font: 600 14px/1 var(--font-inter), system-ui, sans-serif; }
-.btn-icon { width: 44px; padding: 0; font-size: 22px; }
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.btn-primary:hover:not(:disabled) { filter: brightness(1.15); }
-.btn-primary:active:not(:disabled) { transform: translateY(1px); }
-.btn-ghost { background: transparent; color: var(--text); border-color: var(--meta); }
-.btn-ghost:hover:not(:disabled) { background: var(--hover); }
-.btn-ghost:active:not(:disabled) { background: var(--border); }
-.field { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--meta); border-radius: var(--r-s); background: var(--card); color: var(--text); font: 400 16px/1.4 var(--font-inter), system-ui, sans-serif; }
-.field::placeholder { color: var(--meta); }
+/*
+  Semua kelas komponen ada di @layer components supaya kelas utilitas Tailwind
+  (hidden, sm:hidden, w-full, dll.) bisa menimpanya. Tanpa layer ini,
+  "hidden sm:inline-flex" pada .btn tidak pernah berlaku.
+*/
+@layer components {
+  .serif { font-family: var(--font-lora), var(--font-amiri), Georgia, serif; overflow-wrap: anywhere; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .rule { display: block; width: 28px; height: 2px; background: var(--gold); }
+
+  /* Tombol: area sentuh 48px di HP, 56px untuk tombol utama */
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: var(--r-s); font: 600 16px/1.1 var(--font-inter), system-ui, sans-serif; text-align: center; touch-action: manipulation; }
+  .btn-lg { min-height: 56px; padding: 0 24px; font-size: 17px; }
+  .btn-icon { width: 48px; padding: 0; font-size: 24px; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.15); }
+  .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--meta); }
+  .btn-ghost:hover:not(:disabled) { background: var(--hover); }
+  .btn-ghost:active:not(:disabled) { background: var(--border); }
+
+  /* Kolom isian: 16px agar iOS tidak zoom otomatis */
+  .field { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--meta); border-radius: var(--r-s); background: var(--card); color: var(--text); font: 400 16px/1.4 var(--font-inter), system-ui, sans-serif; }
+  .field::placeholder { color: var(--meta); }
+  textarea.field { resize: vertical; min-height: 128px; }
+
+  /* Bilah tombol melayang di HP, dengan pudar di belakangnya agar teks kartu tidak bertabrakan */
+  .fab-bar { background: linear-gradient(to top, var(--bg) 55%, transparent); }
+}
+
+@media (min-width: 640px) {
+  .btn-lg { min-height: 48px; padding: 0 20px; font-size: 16px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color .15s, filter .15s; }

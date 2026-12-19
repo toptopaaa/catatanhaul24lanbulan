@@ -2,15 +2,25 @@
 import { useCallback, useEffect, useState } from "react";
 import SubmitModal from "@/components/SubmitModal";
 import ThemeToggle from "@/components/ThemeToggle";
+import type { Note } from "@/lib/types";
 
-type Note = { id: string; nama: string; asal: string; isi: string; foto_url: string };
 type Status = "loading" | "ok" | "error";
+
+function ago(iso: string) {
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return "baru saja";
+  const rtf = new Intl.RelativeTimeFormat("id", { numeric: "auto" });
+  if (s < 3600) return rtf.format(-Math.floor(s / 60), "minute");
+  if (s < 86400) return rtf.format(-Math.floor(s / 3600), "hour");
+  return rtf.format(-Math.floor(s / 86400), "day");
+}
 
 export default function Home() {
   const [items, setItems] = useState<Note[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const [mine, setMine] = useState<Note[]>([]); // kiriman sendiri, tampil seketika sebelum daftar server menyusul
 
   const load = useCallback(async () => {
     try {
@@ -25,11 +35,12 @@ export default function Home() {
 
   useEffect(() => {
     load();
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 12_000);
+    const t = setInterval(() => document.visibilityState === "visible" && load(), 5_000);
     return () => clearInterval(t);
   }, [load]);
 
-  const list = items.filter((n) => `${n.isi} ${n.nama} ${n.asal}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const all = [...mine.filter((m) => !items.some((i) => i.id === m.id)), ...items];
+  const list = all.filter((n) => `${n.isi} ${n.nama} ${n.asal}`.toLowerCase().includes(q.trim().toLowerCase()));
   const meta = { color: "var(--meta)" };
 
   return (
@@ -67,14 +78,14 @@ export default function Home() {
           </div>
         )}
 
-        {status === "ok" && items.length === 0 && (
+        {status === "ok" && all.length === 0 && (
           <div className="py-20 text-center">
-            <p>Belum ada catatan yang tayang. Catatan baru muncul setelah diperiksa panitia.</p>
+            <p>Belum ada catatan. Tulis yang pertama, langsung tampil di sini.</p>
             <button type="button" className="btn btn-primary mt-4" onClick={() => setOpen(true)}>Tulis catatan pertama</button>
           </div>
         )}
 
-        {status === "ok" && items.length > 0 && list.length === 0 && (
+        {status === "ok" && all.length > 0 && list.length === 0 && (
           <div className="py-20 text-center">
             <p>Tidak ada catatan yang cocok dengan &quot;{q}&quot;.</p>
             <button type="button" className="btn btn-ghost mt-4" onClick={() => setQ("")}>Hapus pencarian</button>
@@ -82,11 +93,11 @@ export default function Home() {
         )}
 
         {list.length > 0 && (
-          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((n, i) => {
               const short = n.isi.length < 140;
               return (
-                <article key={n.id} className="mb-4 break-inside-avoid overflow-hidden border" style={{ borderColor: "var(--border)", background: "var(--card)", borderRadius: "var(--r-s)" }}>
+                <article key={n.id} className="overflow-hidden border" style={{ borderColor: "var(--border)", background: "var(--card)", borderRadius: "var(--r-s)" }}>
                   {n.foto_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={n.foto_url} alt={`Foto catatan dari ${n.nama}`} width={1200} height={900} loading={i < 3 ? "eager" : "lazy"} className="aspect-[4/3] w-full object-cover" />
@@ -98,6 +109,7 @@ export default function Home() {
                       <span className="font-semibold">{n.nama}</span>
                       {n.asal && <span style={meta}>, {n.asal}</span>}
                     </p>
+                    <p className="tnum mt-1 text-xs" style={meta}>{ago(n.created_at)}</p>
                   </div>
                 </article>
               );
@@ -110,7 +122,7 @@ export default function Home() {
         Tulis catatan
       </button>
 
-      {open && <SubmitModal onClose={() => setOpen(false)} onDone={load} />}
+      {open && <SubmitModal onClose={() => setOpen(false)} onDone={(n) => { if (n) setMine((m) => [n, ...m]); load(); }} />}
     </>
   );
 }

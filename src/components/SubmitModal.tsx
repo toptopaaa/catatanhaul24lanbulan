@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import type { Note } from "@/lib/types";
 
 // Kompres di browser: sisi terpanjang 1200px, target sekitar 250 KB.
 async function compress(file: File): Promise<string> {
@@ -21,7 +22,7 @@ async function compress(file: File): Promise<string> {
 const reveal = (e: FocusEvent<HTMLElement>) => e.currentTarget.scrollIntoView({ block: "center" });
 const meta = { color: "var(--meta)" };
 
-export default function SubmitModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export default function SubmitModal({ onClose, onDone }: { onClose: () => void; onDone: (item?: Note) => void }) {
   const [f, setF] = useState({ nama: "", asal: "", isi: "", website: "" });
   const [foto, setFoto] = useState("");
   const [fname, setFname] = useState("");
@@ -71,7 +72,7 @@ export default function SubmitModal({ onClose, onDone }: { onClose: () => void; 
       .then((x) => x.json())
       .catch(() => ({ ok: false, error: "Koneksi bermasalah. Periksa internet, lalu kirim lagi." }));
     setBusy(false);
-    if (r.ok) { setSent(true); onDone(); }
+    if (r.ok) { setSent(true); onDone(r.item); }
     else setErr(r.error || "Catatan belum terkirim. Coba lagi.");
   }
 
@@ -89,7 +90,7 @@ export default function SubmitModal({ onClose, onDone }: { onClose: () => void; 
         {sent ? (
           <div role="status" className="py-8 text-center">
             <h2 id="judul-modal" className="serif text-2xl">Catatan terkirim</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm" style={meta}>Panitia akan memeriksanya dulu. Setelah disetujui, catatanmu tampil di dinding.</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm" style={meta}>Catatanmu sudah tampil di dinding, paling atas.</p>
             <button type="button" autoFocus onClick={onClose} className="btn btn-primary mt-6">Tutup</button>
           </div>
         ) : (
@@ -159,7 +160,7 @@ export default function SubmitModal({ onClose, onDone }: { onClose: () => void; 
             {err && <p role="alert" className="mt-4 text-sm font-medium" style={{ color: "var(--danger)" }}>{err}</p>}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-[16rem] text-sm" style={meta}>Catatan tayang setelah diperiksa panitia.</p>
+              <p className="max-w-[16rem] text-sm" style={meta}>Catatan langsung tampil di dinding.</p>
               <div className="flex gap-3">
                 <button type="button" onClick={onClose} className="btn btn-ghost">Batal</button>
                 <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Mengirim..." : "Kirim catatan"}</button>
